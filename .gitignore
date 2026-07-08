@@ -1,0 +1,15 @@
+bin/
+
+# Ambiente
+.env
+
+# IDEs
+.idea/
+.vscode/
+
+# SO
+.DS_Store
+
+# Cobertura
+coverage.out
+*.log

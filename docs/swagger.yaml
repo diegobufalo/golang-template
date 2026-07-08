@@ -1,0 +1,192 @@
+basePath: /api/v1
+definitions:
+  handler.CreateUserRequest:
+    properties:
+      email:
+        maxLength: 180
+        type: string
+      name:
+        maxLength: 120
+        minLength: 2
+        type: string
+    required:
+    - email
+    - name
+    type: object
+  handler.ErrorResponse:
+    properties:
+      error:
+        type: string
+      message:
+        type: string
+      status:
+        type: integer
+      timestamp:
+        type: string
+    type: object
+  handler.PageResponse-handler_UserResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/handler.UserResponse'
+        type: array
+      page:
+        type: integer
+      size:
+        type: integer
+      total:
+        type: integer
+    type: object
+  handler.UpdateUserRequest:
+    properties:
+      email:
+        maxLength: 180
+        type: string
+      name:
+        maxLength: 120
+        minLength: 2
+        type: string
+    type: object
+  handler.UserResponse:
+    properties:
+      createdAt:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: API REST template — contrato consumido pelos fronts
+  title: Golang Template API
+  version: v1
+paths:
+  /users:
+    get:
+      parameters:
+      - default: 0
+        description: Página (começa em 0)
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Tamanho da página
+        in: query
+        name: size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.PageResponse-handler_UserResponse'
+      summary: Lista usuários paginados
+      tags:
+      - users
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Dados do usuário
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handler.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Cria um usuário
+      tags:
+      - users
+  /users/{id}:
+    delete:
+      parameters:
+      - description: ID do usuário (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Remove um usuário
+      tags:
+      - users
+    get:
+      parameters:
+      - description: ID do usuário (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.UserResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Busca um usuário por id
+      tags:
+      - users
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID do usuário (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Campos a atualizar
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.UserResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: 'Atualiza um usuário (parcial: campos omitidos são mantidos)'
+      tags:
+      - users
+swagger: "2.0"

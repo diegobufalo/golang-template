@@ -1,0 +1,44 @@
+services:
+  api:
+    build: .
+    container_name: golang-template-api
+    restart: unless-stopped
+    environment:
+      ENV: dev
+      PORT: "8080"
+      DATABASE_URL: postgres://app:app@db:5432/app?sslmode=disable
+      AUTO_MIGRATE: "true"
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app-net
+
+  db:
+    image: postgres:16-alpine
+    container_name: golang-template-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - app-net
+
+volumes:
+  pgdata:
+
+networks:
+  app-net:
+    driver: bridge
